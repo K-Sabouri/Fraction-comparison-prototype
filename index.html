@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraction Comparison Practice</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #1A1A2E;
+    --surface: #16213E;
+    --surface-border: #0F3460;
+    --text-primary: #E2E8F0;
+    --text-secondary: #94A3B8;
+    --text-dim: #64748B;
+    --positive: #4ADE80;
+    --positive-dim: rgba(74, 222, 128, 0.15);
+    --amber: #F59E0B;
+    --amber-dim: rgba(245, 158, 11, 0.15);
+    --strategy: #818CF8;
+    --strategy-dim: rgba(129, 140, 248, 0.1);
+    --strategy-border: rgba(129, 140, 248, 0.3);
+    --hover: rgba(255,255,255,0.05);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  /* ===== TOP BAR ===== */
+  .top-bar {
+    width: 100%;
+    max-width: 800px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .streak-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .streak-icon {
+    font-size: 16px;
+    opacity: 0.7;
+  }
+
+  .streak-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+  }
+
+  .streak-count.bump {
+    transform: scale(1.3);
+    color: var(--positive);
+  }
+
+  .type-tracker {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .type-pill {
+    width: 36px;
+    height: 8px;
+    border-radius: 4px;
+    border: 1.5px solid var(--text-dim);
+    background: transparent;
+    transition: all 0.5s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .type-pill.building {
+    border-color: var(--amber);
+    background: transparent;
+  }
+
+  .type-pill.getting_there {
+    border-color: var(--amber);
+    background: linear-gradient(90deg, var(--amber) 50%, transparent 50%);
+  }
+
+  .type-pill.locked_in {
+    border-color: var(--positive);
+    background: var(--positive);
+  }
+
+  .type-pill.pulse {
+    animation: pillPulse 0.6s ease;
+  }
+
+  @keyframes pillPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+  }
+
+  /* Tooltip */
+  .type-pill .tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+  }
+
+  .type-pill .tooltip .tooltip-title {
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  .type-pill .tooltip .tooltip-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+
+  .type-pill:hover .tooltip {
+    opacity: 1;
+  }
+
+  /* ===== MAIN AREA ===== */
+  .main-area {
+    flex: 1;
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px 40px;
+    min-height: calc(100vh - 80px);
+  }
+
+  /* ===== PROBLEM DISPLAY ===== */
+  .problem-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .problem-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .fractions-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .fraction-card {
+    flex: 1;
+    max-width: 280px;
+    background: var(--surface);
+    border: 1.5px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .fraction-card:hover {
+    border-color: var(--text-dim);
+    background: rgba(22, 33, 62, 0.8);
+    transform: translateY(-2px);
+  }
+
+  .fraction-card:active {
+    transform: translateY(0);
+  }
+
+  .fraction-card.correct-choice {
+    border-color: var(--positive);
+    background: var(--positive-dim);
+  }
+
+  .fraction-card.incorrect-choice {
+    border-color: var(--text-dim);
+    opacity: 0.5;
+  }
+
+  .fraction-card.reveal-correct {
+    border-color: var(--positive);
+    background: var(--positive-dim);
+  }
+
+  .fraction-card.disabled {
+    pointer-events: none;
+  }
+
+  .fraction-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .fraction-numerator,
+  .fraction-denominator {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--text-primary);
+  }
+
+  .fraction-bar {
+    width: 64px;
+    height: 2px;
+    background: var(--text-secondary);
+  }
+
+  .vs-divider {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-transform: lowercase;
+  }
+
+  /* ===== STRATEGY CARD ===== */
+  .strategy-card {
+    width: 100%;
+    max-width: 600px;
+    background: var(--strategy-dim);
+    border: 1px solid var(--strategy-border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-top: 24px;
+    animation: slideUp 0.35s ease;
+    transition: opacity 0.3s ease;
+  }
+
+  .strategy-card.faded {
+    opacity: 0.4;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .strategy-header {
+    font-size: 13px;
+    color: var(--strategy);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .strategy-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+  }
+
+  .strategy-visual {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .strategy-visual svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .try-again-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1.5px solid var(--strategy-border);
+    border-radius: var(--radius);
+    padding: 10px 20px;
+    color: var(--strategy);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .try-again-btn:hover {
+    background: var(--strategy-dim);
+    border-color: var(--strategy);
+  }
+
+  /* ===== SESSION SUMMARY ===== */
+  .summary-container {
+    width: 100%;
+    max-width: 600px;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .summary-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 32px;
+    color: var(--text-primary);
+  }
+
+  .summary-section {
+    margin-bottom: 28px;
+  }
+
+  .summary-section-title {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .movement-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .movement-arrow {
+    color: var(--positive);
+    font-size: 14px;
+  }
+
+  .movement-from {
+    color: var(--text-dim);
+  }
+
+  .movement-to {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .summary-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .summary-type-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .summary-type-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .summary-type-stats {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .summary-type-status {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .summary-type-status.building {
+    color: var(--amber);
+    background: var(--amber-dim);
+  }
+
+  .summary-type-status.getting_there {
+    color: var(--amber);
+    background: var(--amber-dim);
+  }
+
+  .summary-type-status.locked_in {
+    color: var(--positive);
+    background: var(--positive-dim);
+  }
+
+  .summary-stats-row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .summary-stat {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    flex: 1;
+  }
+
+  .summary-stat-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .summary-stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .summary-next {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding: 16px;
+    background: var(--surface);
+    border-radius: var(--radius);
+  }
+
+  .done-btn {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 32px;
+    background: transparent;
+    border: 1.5px solid var(--surface-border);
+    border-radius: var(--radius);
+    padding: 12px 32px;
+    color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .done-btn:hover {
+    border-color: var(--text-dim);
+    color: var(--text-primary);
+  }
+
+  /* ===== DETAIL PANEL ===== */
+  .detail-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    width: 90%;
+    max-width: 440px;
+  }
+
+  .detail-panel-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .detail-type-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .detail-type-row:last-child {
+    border-bottom: none;
+  }
+
+  .detail-type-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .detail-type-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .detail-type-accuracy {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .detail-type-status {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+
+  .detail-type-status.building {
+    color: var(--amber);
+    background: var(--amber-dim);
+  }
+
+  .detail-type-status.getting_there {
+    color: var(--amber);
+    background: var(--amber-dim);
+  }
+
+  .detail-type-status.locked_in {
+    color: var(--positive);
+    background: var(--positive-dim);
+  }
+
+  .detail-close {
+    margin-top: 20px;
+    background: transparent;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius);
+    padding: 8px 20px;
+    color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .detail-close:hover {
+    border-color: var(--text-dim);
+    color: var(--text-primary);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .fraction-card { padding: 36px 16px; }
+    .fraction-numerator, .fraction-denominator { font-size: 36px; }
+    .fraction-bar { width: 48px; }
+    .fractions-row { gap: 16px; }
+    .strategy-card { padding: 20px; }
+    .summary-types { grid-template-columns: 1fr; }
+    .summary-stats-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="streak-container">
+    <span class="streak-icon">&#9652;</span>
+    <span>Streak</span>
+    <span class="streak-count" id="streakCount">0</span>
+  </div>
+  <div class="type-tracker" id="typeTracker"></div>
+</div>
+
+<div class="main-area" id="mainArea"></div>
+
+<!-- Detail overlay (hidden by default) -->
+<div class="detail-overlay" id="detailOverlay" style="display:none;" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detailPanel" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+// ===== PROBLEM BANK =====
+const problemBank = {
+  same_denom: {
+    name: "Same Denominator",
+    strategy: {
+      header: "Same Denominator Comparison",
+      text: "When the bottom numbers are the same, just compare the top numbers. Bigger top number means a bigger fraction.",
+      textSimple: "Same bottom number? Just look at the top. The bigger top number wins.",
+      textReminder: "Remember: same bottom number \u2192 compare the tops.",
+    },
+    tiers: {
+      1: [
+        { a: [1,4], b: [3,4], correct: "b" },
+        { a: [2,5], b: [4,5], correct: "b" },
+        { a: [5,8], b: [3,8], correct: "a" },
+        { a: [1,6], b: [5,6], correct: "b" },
+        { a: [7,10], b: [3,10], correct: "a" },
+        { a: [2,9], b: [7,9], correct: "b" },
+      ],
+      2: [
+        { a: [5,12], b: [7,12], correct: "b" },
+        { a: [9,16], b: [11,16], correct: "b" },
+        { a: [4,15], b: [8,15], correct: "b" },
+        { a: [11,20], b: [7,20], correct: "a" },
+      ],
+      3: [
+        { a: [13,24], b: [17,24], correct: "b" },
+        { a: [19,32], b: [11,32], correct: "a" },
+      ]
+    }
+  },
+  same_numer: {
+    name: "Same Numerator",
+    strategy: {
+      header: "Same Numerator Comparison",
+      text: "When the top numbers are the same, think about piece size. Fewer pieces means each piece is bigger. So the smaller bottom number gives you the bigger fraction.",
+      textSimple: "Same top number? Smaller bottom = bigger pieces = bigger fraction.",
+      textReminder: "Remember: same top \u2192 smaller bottom number wins.",
+    },
+    tiers: {
+      1: [
+        { a: [1,3], b: [1,5], correct: "a" },
+        { a: [2,7], b: [2,4], correct: "b" },
+        { a: [3,8], b: [3,5], correct: "b" },
+        { a: [1,6], b: [1,2], correct: "b" },
+        { a: [4,9], b: [4,5], correct: "b" },
+      ],
+      2: [
+        { a: [4,9], b: [4,11], correct: "a" },
+        { a: [3,7], b: [3,10], correct: "a" },
+        { a: [5,12], b: [5,8], correct: "b" },
+        { a: [2,13], b: [2,9], correct: "b" },
+      ],
+      3: [
+        { a: [7,15], b: [7,11], correct: "b" },
+        { a: [6,19], b: [6,13], correct: "b" },
+      ]
+    }
+  },
+  benchmark: {
+    name: "Benchmark",
+    strategy: {
+      header: "Benchmark Comparison",
+      text: "Check each fraction against \u00BD. Is the top number more than half the bottom number? Compare both fractions to the benchmark to figure out which is larger.",
+      textSimple: "Quick check: is the top number more or less than half the bottom? That tells you if it\u2019s above or below \u00BD.",
+      textReminder: "Remember: compare each fraction to \u00BD first.",
+    },
+    tiers: {
+      1: [
+        { a: [3,8], b: [5,6], correct: "b" },
+        { a: [1,3], b: [3,4], correct: "b" },
+        { a: [2,5], b: [4,7], correct: "b" },
+        { a: [5,6], b: [1,4], correct: "a" },
+        { a: [3,10], b: [7,8], correct: "b" },
+      ],
+      2: [
+        { a: [4,9], b: [5,8], correct: "b" },
+        { a: [3,7], b: [4,9], correct: "a" },
+        { a: [5,11], b: [7,12], correct: "b" },
+      ],
+      3: [
+        { a: [7,15], b: [5,9], correct: "b" },
+        { a: [8,17], b: [9,16], correct: "b" },
+      ]
+    }
+  },
+  unlike: {
+    name: "Unlike Fractions",
+    strategy: {
+      header: "Unlike Fraction Comparison",
+      text: "When both numbers are different, cross-multiply to compare. Multiply each top number by the other fraction's bottom number. The bigger result tells you which fraction is bigger.",
+      textSimple: "Cross-multiply: top of the first \u00D7 bottom of the second, and vice versa. Bigger number wins.",
+      textReminder: "Remember: cross-multiply the tops and bottoms, then compare.",
+    },
+    tiers: {
+      1: [
+        { a: [1,2], b: [2,5], correct: "a" },
+        { a: [3,4], b: [2,3], correct: "a" },
+        { a: [1,3], b: [1,4], correct: "a" },
+        { a: [2,3], b: [3,5], correct: "a" },
+      ],
+      2: [
+        { a: [3,5], b: [5,9], correct: "a" },
+        { a: [4,7], b: [3,5], correct: "b" },
+        { a: [5,8], b: [7,12], correct: "a" },
+      ],
+      3: [
+        { a: [7,11], b: [5,8], correct: "b" },
+        { a: [8,13], b: [5,9], correct: "a" },
+      ]
+    }
+  }
+};
+
+// ===== STATE =====
+const state = {
+  sessionPhase: "opening", // opening | adaptive | summary
+  problemsCompleted: 0,
+  totalTarget: 25,
+  streak: 0,
+  bestStreak: 0,
+  strategyReviews: 0,
+  currentProblem: null,
+  currentType: null,
+  currentTier: null,
+  isRetry: false,
+  problemStartTime: null, // timestamp when problem was displayed
+  typePerformance: {
+    same_denom: { attempted: 0, correct: 0, streak: 0, status: "building", tier: 1, previousStatus: "building" },
+    same_numer: { attempted: 0, correct: 0, streak: 0, status: "building", tier: 1, previousStatus: "building" },
+    benchmark: { attempted: 0, correct: 0, streak: 0, status: "building", tier: 1, previousStatus: "building" },
+    unlike: { attempted: 0, correct: 0, streak: 0, status: "building", tier: 1, previousStatus: "building" },
+  },
+  // Error tracking per type
+  errorTracking: {
+    same_denom: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+    same_numer: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+    benchmark: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+    unlike: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+  },
+  // Guessing detection
+  guessingTracker: {
+    recentFastWrong: 0, // count of fast (<2s) wrong answers in last 5 problems
+    recentResponses: [], // last 5 response times + correctness
+  },
+  usedProblems: { same_denom: [], same_numer: [], benchmark: [], unlike: [] },
+  pendingRetryType: null,
+};
+
+// ===== HELPERS =====
+function getStatus(perf) {
+  if (perf.attempted < 3) return "building";
+  const accuracy = perf.correct / perf.attempted;
+  if (accuracy >= 0.85 && perf.attempted >= 5) return "locked_in";
+  if (accuracy >= 0.6) return "getting_there";
+  return "building";
+}
+
+function statusLabel(s) {
+  return s === "locked_in" ? "Locked in" : s === "getting_there" ? "Getting there" : "Building";
+}
+
+// Detect what misconception led to the wrong answer
+function detectMisconception(type, problem, choice) {
+  const chosen = choice === "a" ? problem.a : problem.b;
+  const correct = problem.correct === "a" ? problem.a : problem.b;
+
+  if (type === "same_denom") {
+    // They picked the smaller numerator — confused about numerator meaning
+    if (chosen[0] < correct[0]) return "picked_smaller_numerator";
+    return "unknown";
+  }
+  if (type === "same_numer") {
+    // They picked the bigger denominator — thinks more pieces = bigger
+    if (chosen[1] > correct[1]) return "bigger_denom_bigger_fraction";
+    return "unknown";
+  }
+  if (type === "benchmark") {
+    // They picked the one further from 1/2 or on the wrong side
+    const chosenVal = chosen[0] / chosen[1];
+    const correctVal = correct[0] / correct[1];
+    if (chosenVal < 0.5 && correctVal > 0.5) return "wrong_side_of_half";
+    return "unclear_benchmark";
+  }
+  if (type === "unlike") {
+    // They likely compared numerators or denominators directly
+    if (chosen[0] > correct[0]) return "compared_numerators";
+    if (chosen[1] > correct[1]) return "bigger_denom_bigger_fraction";
+    return "no_strategy_applied";
+  }
+  return "unknown";
+}
+
+// Choose the right strategy text based on error history
+function getStrategyText(type) {
+  const errors = state.errorTracking[type];
+  const strategy = problemBank[type].strategy;
+
+  if (state.isRetry) {
+    // Wrong on retry — keep it very short, they already saw the full strategy
+    return strategy.textReminder;
+  }
+  if (errors.wrongThisSession === 1) {
+    // First time wrong on this type — full strategy
+    return strategy.text;
+  }
+  if (errors.wrongThisSession === 2) {
+    // Second time — try simpler wording
+    return strategy.textSimple;
+  }
+  // Third+ time — just the reminder, paired with tier drop
+  return strategy.textReminder;
+}
+
+// Track response for guessing detection
+function trackResponse(responseTimeMs, isCorrect) {
+  state.guessingTracker.recentResponses.push({ time: responseTimeMs, correct: isCorrect });
+  if (state.guessingTracker.recentResponses.length > 5) {
+    state.guessingTracker.recentResponses.shift();
+  }
+  // Count fast wrong answers in recent window
+  state.guessingTracker.recentFastWrong = state.guessingTracker.recentResponses
+    .filter(r => r.time < 2000 && !r.correct).length;
+}
+
+function isLikelyGuessing() {
+  return state.guessingTracker.recentFastWrong >= 3;
+}
+
+function pickProblem(type, tier) {
+  const problems = problemBank[type].tiers[tier];
+  if (!problems || problems.length === 0) return null;
+  const unused = problems.filter((_, i) => !state.usedProblems[type].includes(`${tier}-${i}`));
+  const pool = unused.length > 0 ? unused : problems;
+  const idx = Math.floor(Math.random() * pool.length);
+  const problem = pool[idx];
+  const originalIdx = problems.indexOf(problem);
+  state.usedProblems[type].push(`${tier}-${originalIdx}`);
+  return problem;
+}
+
+function selectNextProblem() {
+  if (state.pendingRetryType) {
+    const type = state.pendingRetryType;
+    state.pendingRetryType = null;
+    const tier = state.typePerformance[type].tier;
+    return { type, tier, problem: pickProblem(type, tier) };
+  }
+
+  const types = Object.keys(state.typePerformance);
+
+  if (state.sessionPhase === "opening") {
+    // Calibrated opening: same_denom and same_numer at tier 1
+    const openingTypes = ["same_denom", "same_numer"];
+    const type = openingTypes[Math.floor(Math.random() * openingTypes.length)];
+    return { type, tier: 1, problem: pickProblem(type, 1) };
+  }
+
+  // Adaptive phase: weight toward weakest types
+  const sorted = [...types].sort((a, b) => {
+    const accA = state.typePerformance[a].attempted > 0 ? state.typePerformance[a].correct / state.typePerformance[a].attempted : 0;
+    const accB = state.typePerformance[b].attempted > 0 ? state.typePerformance[b].correct / state.typePerformance[b].attempted : 0;
+    return accA - accB;
+  });
+
+  const r = Math.random();
+  let type;
+  if (r < 0.5) type = sorted[0]; // weakest
+  else if (r < 0.75) type = sorted[1]; // second weakest
+  else type = sorted[Math.floor(Math.random() * types.length)]; // any
+
+  const tier = state.typePerformance[type].tier;
+  let problem = pickProblem(type, tier);
+  if (!problem) problem = pickProblem(type, 1); // fallback
+  return { type, tier, problem };
+}
+
+// ===== RENDERING =====
+function renderTypeTracker() {
+  const tracker = document.getElementById("typeTracker");
+  tracker.innerHTML = "";
+  const types = ["same_denom", "same_numer", "benchmark", "unlike"];
+  types.forEach(type => {
+    const perf = state.typePerformance[type];
+    const pill = document.createElement("div");
+    pill.className = `type-pill ${perf.status}`;
+    pill.setAttribute("data-type", type);
+    pill.innerHTML = `
+      <div class="tooltip">
+        <div class="tooltip-title">${problemBank[type].name}</div>
+        <div class="tooltip-status">${perf.correct} of ${perf.attempted} correct</div>
+        <div class="tooltip-status">${statusLabel(perf.status)}</div>
+      </div>
+    `;
+    pill.addEventListener("click", () => showDetailPanel());
+    tracker.appendChild(pill);
+  });
+}
+
+function updateStreak() {
+  const el = document.getElementById("streakCount");
+  el.textContent = state.streak;
+  el.classList.add("bump");
+  setTimeout(() => el.classList.remove("bump"), 300);
+}
+
+function generateStrategyVisual(type, problem) {
+  const a = problem.a;
+  const b = problem.b;
+
+  if (type === "same_denom") {
+    const denom = a[1];
+    const w = 260;
+    const barH = 28;
+    const gap = 16;
+    const segW = w / denom;
+    let svg = `<svg viewBox="0 0 300 ${barH * 2 + gap + 40}" xmlns="http://www.w3.org/2000/svg">`;
+    // Bar A
+    svg += `<text x="0" y="14" fill="#94A3B8" font-family="IBM Plex Mono" font-size="13">${a[0]}/${a[1]}</text>`;
+    for (let i = 0; i < denom; i++) {
+      const filled = i < a[0];
+      svg += `<rect x="${20 + i * segW}" y="22" width="${segW - 2}" height="${barH}" rx="3" fill="${filled ? 'rgba(129,140,248,0.4)' : 'rgba(255,255,255,0.05)'}" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>`;
+    }
+    // Bar B
+    const y2 = 22 + barH + gap;
+    svg += `<text x="0" y="${y2 - 4}" fill="#94A3B8" font-family="IBM Plex Mono" font-size="13">${b[0]}/${b[1]}</text>`;
+    for (let i = 0; i < denom; i++) {
+      const filled = i < b[0];
+      svg += `<rect x="${20 + i * segW}" y="${y2}" width="${segW - 2}" height="${barH}" rx="3" fill="${filled ? 'rgba(129,140,248,0.4)' : 'rgba(255,255,255,0.05)'}" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>`;
+    }
+    svg += `</svg>`;
+    return svg;
+  }
+
+  if (type === "same_numer") {
+    const w = 260;
+    const barH = 28;
+    const gap = 16;
+    const segWa = w / a[1];
+    const segWb = w / b[1];
+    let svg = `<svg viewBox="0 0 300 ${barH * 2 + gap + 40}" xmlns="http://www.w3.org/2000/svg">`;
+    svg += `<text x="0" y="14" fill="#94A3B8" font-family="IBM Plex Mono" font-size="13">${a[0]}/${a[1]}</text>`;
+    for (let i = 0; i < a[1]; i++) {
+      const filled = i < a[0];
+      svg += `<rect x="${20 + i * segWa}" y="22" width="${segWa - 2}" height="${barH}" rx="3" fill="${filled ? 'rgba(129,140,248,0.4)' : 'rgba(255,255,255,0.05)'}" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>`;
+    }
+    const y2 = 22 + barH + gap;
+    svg += `<text x="0" y="${y2 - 4}" fill="#94A3B8" font-family="IBM Plex Mono" font-size="13">${b[0]}/${b[1]}</text>`;
+    for (let i = 0; i < b[1]; i++) {
+      const filled = i < b[0];
+      svg += `<rect x="${20 + i * segWb}" y="${y2}" width="${segWb - 2}" height="${barH}" rx="3" fill="${filled ? 'rgba(129,140,248,0.4)' : 'rgba(255,255,255,0.05)'}" stroke="rgba(129,140,248,0.3)" stroke-width="1"/>`;
+    }
+    svg += `</svg>`;
+    return svg;
+  }
+
+  if (type === "benchmark") {
+    const valA = a[0] / a[1];
+    const valB = b[0] / b[1];
+    const w = 280;
+    const posA = 20 + valA * w;
+    const posB = 20 + valB * w;
+    const posHalf = 20 + 0.5 * w;
+    let svg = `<svg viewBox="0 0 320 80" xmlns="http://www.w3.org/2000/svg">`;
+    svg += `<line x1="20" y1="40" x2="300" y2="40" stroke="rgba(129,140,248,0.3)" stroke-width="2"/>`;
+    svg += `<line x1="20" y1="34" x2="20" y2="46" stroke="rgba(129,140,248,0.3)" stroke-width="2"/>`;
+    svg += `<line x1="300" y1="34" x2="300" y2="46" stroke="rgba(129,140,248,0.3)" stroke-width="2"/>`;
+    svg += `<text x="18" y="62" fill="#64748B" font-family="IBM Plex Mono" font-size="11">0</text>`;
+    svg += `<text x="296" y="62" fill="#64748B" font-family="IBM Plex Mono" font-size="11">1</text>`;
+    // Half mark
+    svg += `<line x1="${posHalf}" y1="32" x2="${posHalf}" y2="48" stroke="rgba(129,140,248,0.5)" stroke-width="1.5" stroke-dasharray="3,2"/>`;
+    svg += `<text x="${posHalf - 5}" y="62" fill="#64748B" font-family="IBM Plex Mono" font-size="11">\u00BD</text>`;
+    // Point A
+    svg += `<circle cx="${posA}" cy="40" r="6" fill="rgba(129,140,248,0.6)" stroke="#818CF8" stroke-width="1.5"/>`;
+    svg += `<text x="${posA - 10}" y="24" fill="#E2E8F0" font-family="IBM Plex Mono" font-size="12">${a[0]}/${a[1]}</text>`;
+    // Point B
+    svg += `<circle cx="${posB}" cy="40" r="6" fill="rgba(129,140,248,0.6)" stroke="#818CF8" stroke-width="1.5"/>`;
+    svg += `<text x="${posB - 10}" y="24" fill="#E2E8F0" font-family="IBM Plex Mono" font-size="12">${b[0]}/${b[1]}</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  if (type === "unlike") {
+    const crossA = a[0] * b[1];
+    const crossB = b[0] * a[1];
+    let svg = `<svg viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg">`;
+    // Fraction A
+    svg += `<text x="40" y="28" fill="#E2E8F0" font-family="IBM Plex Mono" font-size="22" text-anchor="middle">${a[0]}</text>`;
+    svg += `<line x1="20" y1="34" x2="60" y2="34" stroke="#94A3B8" stroke-width="2"/>`;
+    svg += `<text x="40" y="56" fill="#E2E8F0" font-family="IBM Plex Mono" font-size="22" text-anchor="middle">${a[1]}</text>`;
+    // Fraction B
+    svg += `<text x="180" y="28" fill="#E2E8F0" font-family="IBM Plex Mono" font-size="22" text-anchor="middle">${b[0]}</text>`;
+    svg += `<line x1="160" y1="34" x2="200" y2="34" stroke="#94A3B8" stroke-width="2"/>`;
+    svg += `<text x="180" y="56" fill="#E2E8F0" font-family="IBM Plex Mono" font-size="22" text-anchor="middle">${b[1]}</text>`;
+    // Cross lines
+    svg += `<line x1="55" y1="24" x2="165" y2="52" stroke="rgba(129,140,248,0.4)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    svg += `<line x1="55" y1="52" x2="165" y2="24" stroke="rgba(129,140,248,0.4)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    // Results
+    svg += `<text x="40" y="88" fill="${crossA >= crossB ? '#4ADE80' : '#94A3B8'}" font-family="IBM Plex Mono" font-size="16" text-anchor="middle" font-weight="${crossA >= crossB ? '600' : '400'}">${crossA}</text>`;
+    svg += `<text x="110" y="88" fill="#64748B" font-family="IBM Plex Mono" font-size="14" text-anchor="middle">vs</text>`;
+    svg += `<text x="180" y="88" fill="${crossB >= crossA ? '#4ADE80' : '#94A3B8'}" font-family="IBM Plex Mono" font-size="16" text-anchor="middle" font-weight="${crossB >= crossA ? '600' : '400'}">${crossB}</text>`;
+    svg += `</svg>`;
+    return svg;
+  }
+
+  return "";
+}
+
+function renderProblem() {
+  const { type, tier, problem } = selectNextProblem();
+  state.currentProblem = problem;
+  state.currentType = type;
+  state.currentTier = tier;
+
+  const main = document.getElementById("mainArea");
+  main.innerHTML = `
+    <div class="problem-container" id="problemContainer">
+      <div class="problem-label">Which is larger?</div>
+      <div class="fractions-row">
+        <div class="fraction-card" id="cardA" onclick="handleAnswer('a')" role="button" tabindex="0" aria-label="${problem.a[0]} over ${problem.a[1]}">
+          <div class="fraction-display">
+            <span class="fraction-numerator">${problem.a[0]}</span>
+            <div class="fraction-bar"></div>
+            <span class="fraction-denominator">${problem.a[1]}</span>
+          </div>
+        </div>
+        <div class="vs-divider">vs</div>
+        <div class="fraction-card" id="cardB" onclick="handleAnswer('b')" role="button" tabindex="0" aria-label="${problem.b[0]} over ${problem.b[1]}">
+          <div class="fraction-display">
+            <span class="fraction-numerator">${problem.b[0]}</span>
+            <div class="fraction-bar"></div>
+            <span class="fraction-denominator">${problem.b[1]}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Keyboard support
+  document.getElementById("cardA").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAnswer("a"); }});
+  document.getElementById("cardB").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAnswer("b"); }});
+
+  // Start response timer
+  state.problemStartTime = Date.now();
+}
+
+function handleAnswer(choice) {
+  const problem = state.currentProblem;
+  const type = state.currentType;
+  const isCorrect = choice === problem.correct;
+  const perf = state.typePerformance[type];
+  const errors = state.errorTracking[type];
+  const responseTimeMs = Date.now() - state.problemStartTime;
+
+  const cardA = document.getElementById("cardA");
+  const cardB = document.getElementById("cardB");
+  cardA.classList.add("disabled");
+  cardB.classList.add("disabled");
+
+  if (!state.isRetry) {
+    perf.attempted++;
+  }
+
+  if (isCorrect) {
+    perf.correct++;
+    perf.streak++;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    trackResponse(responseTimeMs, true);
+    errors.consecutiveWrong = 0; // reset consecutive wrong on correct
+
+    // Tier advancement
+    if (perf.streak >= 3 && perf.tier < 3) {
+      perf.tier++;
+      perf.streak = 0;
+    }
+
+    // Update status
+    perf.previousStatus = perf.status;
+    perf.status = getStatus(perf);
+
+    // Visual feedback
+    if (choice === "a") {
+      cardA.classList.add("correct-choice");
+      cardB.classList.add("incorrect-choice");
+    } else {
+      cardB.classList.add("correct-choice");
+      cardA.classList.add("incorrect-choice");
+    }
+
+    updateStreak();
+
+    // Check for status change and pulse
+    if (perf.status !== perf.previousStatus) {
+      setTimeout(() => {
+        const pill = document.querySelector(`.type-pill[data-type="${type}"]`);
+        if (pill) {
+          pill.className = `type-pill ${perf.status} pulse`;
+        }
+      }, 400);
+    }
+
+    renderTypeTracker();
+    state.isRetry = false;
+    state.problemsCompleted++;
+
+    // Check if session should end
+    if (shouldEndSession()) {
+      setTimeout(() => renderSummary(), 600);
+      return;
+    }
+
+    // Next problem after brief pause
+    setTimeout(() => renderProblem(), 500);
+
+  } else {
+    // Wrong answer — smart error handling
+    const misconception = detectMisconception(type, problem, choice);
+    errors.wrongThisSession++;
+    errors.consecutiveWrong++;
+    errors.lastMisconception = misconception;
+    trackResponse(responseTimeMs, false);
+
+    perf.streak = 0;
+    state.streak = 0;
+    updateStreak();
+
+    // Tier drop logic: drop after 2+ consecutive wrong on this type during adaptive phase
+    if (errors.consecutiveWrong >= 2 && perf.tier > 1 && state.sessionPhase === "adaptive") {
+      perf.tier--;
+    }
+
+    perf.previousStatus = perf.status;
+    perf.status = getStatus(perf);
+    renderTypeTracker();
+
+    // Show correct answer softly
+    if (problem.correct === "a") {
+      cardA.classList.add("reveal-correct");
+      cardB.classList.add("incorrect-choice");
+    } else {
+      cardB.classList.add("reveal-correct");
+      cardA.classList.add("incorrect-choice");
+    }
+
+    state.problemsCompleted++;
+
+    // First 3 problems: no strategy card, just move on (let them settle in)
+    if (state.problemsCompleted <= 3) {
+      setTimeout(() => {
+        if (shouldEndSession()) { renderSummary(); return; }
+        renderProblem();
+      }, 800);
+      return;
+    }
+
+    // Guessing detection: if likely guessing, slow down pacing but don't lecture
+    const pauseTime = isLikelyGuessing() ? 1000 : 600;
+
+    // Wrong on retry: no new strategy card, just drop tier and give a simpler problem
+    if (state.isRetry) {
+      if (perf.tier > 1) perf.tier--;
+      state.strategyReviews++;
+      setTimeout(() => showStrategyCard(type, problem, true), pauseTime);
+    } else {
+      // Normal wrong answer: show strategy card with appropriate depth
+      state.strategyReviews++;
+      setTimeout(() => showStrategyCard(type, problem, false), pauseTime);
+    }
+  }
+
+  // Transition to adaptive phase after opening
+  if (state.problemsCompleted >= 7 && state.sessionPhase === "opening") {
+    state.sessionPhase = "adaptive";
+  }
+}
+
+function showStrategyCard(type, problem, isRetryWrong) {
+  const container = document.getElementById("problemContainer");
+  const strategy = problemBank[type].strategy;
+  const errors = state.errorTracking[type];
+  const strategyText = getStrategyText(type);
+  const guessing = isLikelyGuessing();
+
+  // Remove any existing strategy card first (for retry-wrong scenarios)
+  const existingCard = document.getElementById("strategyCard");
+  if (existingCard) existingCard.remove();
+
+  // Decide whether to show visual: skip on 3rd+ wrong (just reminder) or retry-wrong
+  const showVisual = !(isRetryWrong || errors.wrongThisSession >= 3);
+  const visual = showVisual ? generateStrategyVisual(type, problem) : "";
+
+  // Adjust header for repeat errors
+  let headerText = strategy.header;
+  if (errors.wrongThisSession >= 3) {
+    headerText = strategy.header + " \u2014 Quick Reminder";
+  }
+
+  // Guessing state: add a gentle pace-setter message
+  const guessingNote = guessing
+    ? `<div style="font-size:13px; color:var(--text-dim); margin-bottom:14px; font-style:italic;">Take a moment with this one.</div>`
+    : "";
+
+  const card = document.createElement("div");
+  card.className = "strategy-card";
+  card.id = "strategyCard";
+  card.innerHTML = `
+    <div class="strategy-header">${headerText}</div>
+    ${guessingNote}
+    <div class="strategy-text">${strategyText}</div>
+    ${showVisual ? `<div class="strategy-visual">${visual}</div>` : ""}
+    <button class="try-again-btn" onclick="handleRetry('${type}')">Try one more &rarr;</button>
+  `;
+  container.appendChild(card);
+}
+
+function handleRetry(type) {
+  state.isRetry = true;
+  state.pendingRetryType = type;
+
+  // Fade strategy card
+  const card = document.getElementById("strategyCard");
+  if (card) card.classList.add("faded");
+
+  // For retry after multiple wrongs, use a lower tier
+  let tier = state.typePerformance[type].tier;
+  const errors = state.errorTracking[type];
+  if (errors.consecutiveWrong >= 2 && tier > 1) {
+    tier = tier - 1;
+  }
+
+  const problem = pickProblem(type, tier);
+  state.currentProblem = problem;
+  state.currentType = type;
+  state.currentTier = tier;
+
+  // Replace just the fractions row
+  const container = document.getElementById("problemContainer");
+  const fracRow = container.querySelector(".fractions-row");
+  const label = container.querySelector(".problem-label");
+  if (label) label.textContent = "Which is larger?";
+
+  fracRow.innerHTML = `
+    <div class="fraction-card" id="cardA" onclick="handleAnswer('a')" role="button" tabindex="0" aria-label="${problem.a[0]} over ${problem.a[1]}">
+      <div class="fraction-display">
+        <span class="fraction-numerator">${problem.a[0]}</span>
+        <div class="fraction-bar"></div>
+        <span class="fraction-denominator">${problem.a[1]}</span>
+      </div>
+    </div>
+    <div class="vs-divider">vs</div>
+    <div class="fraction-card" id="cardB" onclick="handleAnswer('b')" role="button" tabindex="0" aria-label="${problem.b[0]} over ${problem.b[1]}">
+      <div class="fraction-display">
+        <span class="fraction-numerator">${problem.b[0]}</span>
+        <div class="fraction-bar"></div>
+        <span class="fraction-denominator">${problem.b[1]}</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("cardA").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAnswer("a"); }});
+  document.getElementById("cardB").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleAnswer("b"); }});
+
+  // Scroll to the problem area so the student sees the new fractions
+  container.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  // Start response timer for retry
+  state.problemStartTime = Date.now();
+}
+
+function shouldEndSession() {
+  if (state.problemsCompleted >= 30) return true;
+  if (state.problemsCompleted >= 25) {
+    // If mid-streak, let it ride
+    if (state.streak >= 3) return false;
+    return true;
+  }
+  return false;
+}
+
+// ===== SUMMARY =====
+function renderSummary() {
+  const main = document.getElementById("mainArea");
+  const types = ["same_denom", "same_numer", "benchmark", "unlike"];
+
+  // Calculate movements
+  let movements = [];
+  types.forEach(type => {
+    const perf = state.typePerformance[type];
+    if (perf.status !== "building" || perf.attempted > 0) {
+      // Simulate a "previous" status for demo purposes
+      // In real app, this would compare to previous session
+      if (perf.status === "getting_there") {
+        movements.push({ name: problemBank[type].name, from: "Building", to: "Getting there" });
+      } else if (perf.status === "locked_in") {
+        movements.push({ name: problemBank[type].name, from: "Getting there", to: "Locked in" });
+      }
+    }
+  });
+
+  let movementHTML = "";
+  if (movements.length > 0) {
+    movementHTML = movements.map(m => `
+      <div class="movement-item">
+        <span>${m.name}</span>
+        <span class="movement-from">${m.from}</span>
+        <span class="movement-arrow">&rarr;</span>
+        <span class="movement-to">${m.to}</span>
+      </div>
+    `).join("");
+  } else {
+    movementHTML = `<div class="movement-item">Solid practice. Keep building — progress takes more than one session.</div>`;
+  }
+
+  // Find weakest type for next session nudge
+  let weakest = types[0];
+  let weakestAcc = 1;
+  types.forEach(type => {
+    const perf = state.typePerformance[type];
+    const acc = perf.attempted > 0 ? perf.correct / perf.attempted : 0;
+    if (acc < weakestAcc) {
+      weakestAcc = acc;
+      weakest = type;
+    }
+  });
+
+  main.innerHTML = `
+    <div class="summary-container">
+      <div class="summary-title">Session Complete</div>
+
+      <div class="summary-section">
+        <div class="summary-section-title">What moved this session</div>
+        ${movementHTML}
+      </div>
+
+      <div class="summary-section">
+        <div class="summary-section-title">Your types</div>
+        <div class="summary-types">
+          ${types.map(type => {
+            const perf = state.typePerformance[type];
+            return `
+              <div class="summary-type-card">
+                <div class="summary-type-name">${problemBank[type].name}</div>
+                <div class="summary-type-stats">${perf.correct} of ${perf.attempted} correct</div>
+                <span class="summary-type-status ${perf.status}">${statusLabel(perf.status)}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <div class="summary-section-title">This session</div>
+        <div class="summary-stats-row">
+          <div class="summary-stat">
+            <div class="summary-stat-value">${state.problemsCompleted}</div>
+            <div class="summary-stat-label">Problems completed</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-value">${state.bestStreak}</div>
+            <div class="summary-stat-label">Best streak</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-value">${state.strategyReviews}</div>
+            <div class="summary-stat-label">Strategy reviews</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <div class="summary-section-title">Next session</div>
+        <div class="summary-next">
+          Next time, we'll keep working on ${problemBank[weakest].name.toLowerCase()} comparisons.
+        </div>
+      </div>
+
+      <button class="done-btn" onclick="resetSession()">Done</button>
+    </div>
+  `;
+}
+
+// ===== DETAIL PANEL =====
+function showDetailPanel() {
+  const overlay = document.getElementById("detailOverlay");
+  const panel = document.getElementById("detailPanel");
+  const types = ["same_denom", "same_numer", "benchmark", "unlike"];
+
+  panel.innerHTML = `
+    <div class="detail-panel-title">Progress by type</div>
+    ${types.map(type => {
+      const perf = state.typePerformance[type];
+      return `
+        <div class="detail-type-row">
+          <div class="detail-type-info">
+            <div class="detail-type-name">${problemBank[type].name}</div>
+            <div class="detail-type-accuracy">${perf.correct} of ${perf.attempted} correct</div>
+          </div>
+          <span class="detail-type-status ${perf.status}">${statusLabel(perf.status)}</span>
+        </div>
+      `;
+    }).join("")}
+    <button class="detail-close" onclick="document.getElementById('detailOverlay').style.display='none'">Close</button>
+  `;
+
+  overlay.style.display = "flex";
+}
+
+function closeDetail(e) {
+  if (e.target === document.getElementById("detailOverlay")) {
+    document.getElementById("detailOverlay").style.display = "none";
+  }
+}
+
+// ===== RESET =====
+function resetSession() {
+  state.sessionPhase = "opening";
+  state.problemsCompleted = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.strategyReviews = 0;
+  state.currentProblem = null;
+  state.currentType = null;
+  state.currentTier = null;
+  state.isRetry = false;
+  state.pendingRetryType = null;
+  state.problemStartTime = null;
+  state.usedProblems = { same_denom: [], same_numer: [], benchmark: [], unlike: [] };
+  Object.keys(state.typePerformance).forEach(type => {
+    state.typePerformance[type] = { attempted: 0, correct: 0, streak: 0, status: "building", tier: 1, previousStatus: "building" };
+  });
+  state.errorTracking = {
+    same_denom: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+    same_numer: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+    benchmark: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+    unlike: { wrongThisSession: 0, consecutiveWrong: 0, lastMisconception: null },
+  };
+  state.guessingTracker = { recentFastWrong: 0, recentResponses: [] };
+  updateStreak();
+  renderTypeTracker();
+  renderProblem();
+}
+
+// ===== INIT =====
+renderTypeTracker();
+renderProblem();
+</script>
+</body>
+</html>
